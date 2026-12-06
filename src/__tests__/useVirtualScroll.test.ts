@@ -324,7 +324,7 @@ describe('useVirtualScroll', () => {
   })
 
   describe('itemCount as Ref', () => {
-    it('resets manager when itemCount changes', async () => {
+    it('grows totalHeight when itemCount increases', async () => {
       const el = makeScrollEl()
       const itemCount = ref(10)
 
@@ -353,6 +353,46 @@ describe('useVirtualScroll', () => {
       await nextTick()
       expect(result!.totalHeight.value).toBe(1000)
 
+      wrapper.unmount()
+    })
+
+    it('keeps measured heights when itemCount grows', async () => {
+      vi.useFakeTimers()
+      const el = makeScrollEl()
+      const itemCount = ref(3)
+
+      let result: UseVirtualScrollReturn
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            result = useVirtualScroll({
+              itemCount,
+              estimatedItemSize: 50,
+              overscan: 0,
+              getScrollElement: () => el,
+            })
+            return () => null
+          },
+        }),
+      )
+
+      result!.measureItem(0, 120)
+      result!.measureItem(1, 80)
+      vi.advanceTimersByTime(15)
+      flushRAF()
+      await nextTick()
+      expect(result!.offsetTop(1)).toBe(120)
+      expect(result!.totalHeight.value).toBe(250)
+
+      itemCount.value = 6
+      await nextTick()
+      flushRAF()
+      await nextTick()
+      expect(result!.offsetTop(1)).toBe(120)
+      expect(result!.offsetTop(2)).toBe(200)
+      expect(result!.totalHeight.value).toBe(400)
+
+      vi.useRealTimers()
       wrapper.unmount()
     })
   })

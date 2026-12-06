@@ -198,6 +198,8 @@ export function useVirtualScroll(options: UseVirtualScrollOptions): UseVirtualSc
   }
 
   function measureItem(index: number, height: number): void {
+    if (!Number.isFinite(index) || index < 0 || height <= 0) return
+    if (manager.getHeight(index) === height) return
     pendingMeasurements.push({ index, height })
     if (measureTimer === null) measureTimer = setTimeout(flushMeasurements, 10)
   }
@@ -257,7 +259,7 @@ export function useVirtualScroll(options: UseVirtualScrollOptions): UseVirtualSc
 
   if (isRef(options.itemCount)) {
     watch(options.itemCount, (count) => {
-      manager = new PositionManager(count, getEstimatedSize())
+      manager = manager.resize(count, getEstimatedSize())
       totalHeight.value = manager.totalSize
       scheduleRecalc()
     })

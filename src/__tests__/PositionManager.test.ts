@@ -211,6 +211,50 @@ describe('PositionManager', () => {
     })
   })
 
+  describe('resize()', () => {
+    it('returns this when the count is unchanged', () => {
+      const pm = new PositionManager(5, 50)
+      expect(pm.resize(5)).toBe(pm)
+    })
+
+    it('keeps measured heights when growing', () => {
+      const pm = new PositionManager(3, 50)
+      pm.set(0, 80)
+      pm.set(1, 120)
+      const next = pm.resize(6, 50)
+      expect(next).not.toBe(pm)
+      expect(next.count).toBe(6)
+      expect(next.getHeight(0)).toBe(80)
+      expect(next.getHeight(1)).toBe(120)
+      expect(next.getHeight(2)).toBe(50)
+      expect(next.getHeight(5)).toBe(50)
+      expect(next.getOffset(1)).toBe(80)
+      expect(next.getOffset(2)).toBe(200)
+      expect(next.totalSize).toBe(80 + 120 + 50 * 4)
+    })
+
+    it('keeps prefix of measured heights when shrinking', () => {
+      const pm = new PositionManager(5, 50)
+      pm.set(0, 90)
+      pm.set(3, 70)
+      const next = pm.resize(2, 50)
+      expect(next.count).toBe(2)
+      expect(next.getHeight(0)).toBe(90)
+      expect(next.getHeight(1)).toBe(50)
+      expect(next.totalSize).toBe(140)
+    })
+
+    it('fills new indices from a size function', () => {
+      const pm = new PositionManager(2, 40)
+      pm.set(0, 100)
+      const next = pm.resize(4, (i) => 10 * (i + 1))
+      expect(next.getHeight(0)).toBe(100)
+      expect(next.getHeight(1)).toBe(40)
+      expect(next.getHeight(2)).toBe(30)
+      expect(next.getHeight(3)).toBe(40)
+    })
+  })
+
   describe('performance sanity', () => {
     it('handles 100k rows without error', () => {
       const pm = new PositionManager(100_000, 50)
