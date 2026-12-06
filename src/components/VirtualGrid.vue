@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useVirtualScroll } from '../core/useVirtualScroll'
+import { measuredBoxSize } from '../utils/measuredBoxSize'
 import type { ScrollBehaviorOptions } from '../types'
 
 // A 'gridcell'/'cell'/'columnheader'/'rowheader' descendant requires a 'row' ancestor,
@@ -210,7 +211,7 @@ onMounted(() => {
         const el = entry.target as HTMLElement
         const idxStr = el.dataset['virtualRowIndex']
         if (idxStr == null) continue
-        const height = entry.contentRect.height
+        const height = measuredBoxSize(entry)
         if (height > 0) measureItem(parseInt(idxStr, 10), height)
       }
     })

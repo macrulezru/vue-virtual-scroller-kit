@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from
 import { useVirtualScroll } from '../core/useVirtualScroll'
 import { PositionManager } from '../core/PositionManager'
 import { normalizeScrollLeft } from '../utils/normalizeScrollLeft'
+import { measuredBoxSize } from '../utils/measuredBoxSize'
 import type { ColumnDef, ScrollBehaviorOptions, SortChange } from '../types'
 
 const props = withDefaults(
@@ -456,8 +457,8 @@ onMounted(() => {
       const el = entry.target as HTMLElement
       const idx = parseInt(el.dataset.vIdx ?? '', 10)
       if (!isNaN(idx)) {
-        const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height
-        measureItem(idx, h)
+        const h = measuredBoxSize(entry)
+        if (h > 0) measureItem(idx, h)
       }
     }
   })

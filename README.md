@@ -8,7 +8,7 @@ Virtual list, table, grid, tree, and select for Vue 3. Dynamic row heights measu
 
 ## Features
 
-- **Dynamic row heights** — `ResizeObserver` measures each row after render; position manager updates in O(log n)
+- **Dynamic row heights** — `ResizeObserver` measures each row’s border box after render; position manager updates in O(log n). Growing the list (infinite load / append) keeps already-measured heights instead of resetting them to the estimate.
 - **VirtualList** — flat list, external scroll container, page-mode (window scroll), DOM recycling pool, scroll restoration, opt-in `horizontal` layout
 - **GroupedVirtualList** — collapsible sections with smooth expand/collapse CSS animation, opt-in sticky group-header overlay
 - **VirtualTable** — native `<table>` with spacer-row virtual scroll, sticky header, fixed left/right columns, single and multi-column sort, drag-to-resize _and_ drag-to-reorder columns, column show/hide, column virtualization, pinned top/bottom rows, built-in lazy loading

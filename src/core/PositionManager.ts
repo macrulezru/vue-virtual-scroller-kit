@@ -37,8 +37,29 @@ export class PositionManager {
     }
   }
 
+  get count(): number {
+    return this.size
+  }
+
   get totalSize(): number {
     return this.tree[1]
+  }
+
+  /**
+   * Rebuild to a new item count, keeping stored heights for overlapping indices.
+   * New slots are filled from `estimatedItemSize`. Same count returns this instance.
+   */
+  resize(count: number, estimatedItemSize?: SizeProvider): PositionManager {
+    const n = Math.max(0, Math.floor(Number(count) || 0))
+    const provider = estimatedItemSize ?? this.estimatedSize
+    if (n === this.size) return this
+    const next = new PositionManager(n, provider)
+    const keep = Math.min(n, this.size)
+    for (let i = 0; i < keep; i++) {
+      const h = this.heights[i]
+      if (h !== next.getHeight(i)) next.set(i, h)
+    }
+    return next
   }
 
   /** Update height of row at index. O(log n). */

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useVirtualScroll } from '../core/useVirtualScroll'
 import { normalizeScrollLeft } from '../utils/normalizeScrollLeft'
+import { measuredBoxSize } from '../utils/measuredBoxSize'
 
 // aria-rowcount/aria-rowindex are only valid on grid/table-family roles per
 // WAI-ARIA — not on the default containerRole:'list'/itemRole:'listitem'.
@@ -212,7 +213,7 @@ function setupResizeObserver(): void {
       const el = entry.target as HTMLElement
       const indexStr = el.dataset['virtualIndex']
       if (indexStr == null) continue
-      const size = props.horizontal ? entry.contentRect.width : entry.contentRect.height
+      const size = measuredBoxSize(entry, props.horizontal ? 'inline' : 'block')
       if (size > 0) measureItem(parseInt(indexStr, 10), size)
     }
   })
